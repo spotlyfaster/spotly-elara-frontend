@@ -116,11 +116,24 @@ if(mode==='video'){
  throw new Error('Upload a video with + to create a vertical Reel/Short. Text-to-video generation is not connected yet.');
 }
 if(mode==='edit'){
- if(!pendingFile||!pendingFile.type.startsWith('image/'))throw new Error('Upload an image with + first. Basic photo filters are available; generative object editing is not connected yet.');
- const blob=await makeImageEdit(pendingFile,text);if(!blob)throw new Error('Could not export the edited image in this browser.');
- pending.textContent='Your edited image is ready. I applied a local visual filter based on your prompt; this is not AI object replacement. ';
- const img=document.createElement('img');img.className='generated-image';img.alt='Edited image';img.src=URL.createObjectURL(blob);pending.append(img);addDownload(pending,blob,'elara-edited-image.jpg','Download edited image');
- c.messages.push({role:'assistant',text:'Your filtered image is ready to download.'});persist();return;
+ if(!pendingFile||!pendingFile.type.startsWith('image/'))throw new Error('Upload an image with + first.');
+ if(!/^image\\/(jpeg|png|webp)$/.test(pendingFile.type))throw new Error('For AI editing, use a JPG, PNG, or WebP image.');
+ let blob=null,aiEdited=false,fallbackNote='';
+ try{
+  const encoded=await fileToBase64(pendingFile);
+  const response=await fetch(API_BASE+'/edit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:text,image:encoded,mimeType:pendingFile.type})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'AI editing service error '+response.status);
+  if(typeof data.image!=='string'||!data.image.startsWith('data:image/'))throw new Error('AI editor returned no image.');
+  blob=await fetch(data.image).then(r=>r.blob());aiEdited=true;
+ }catch(aiError){
+  blob=await makeImageEdit(pendingFile,text);
+  fallbackNote=' AI editing was unavailable ('+aiError.message+'), so I applied a basic browser filter instead.';
+ }
+ if(!blob)throw new Error('Could not export the edited image in this browser.');
+ pending.textContent=aiEdited?'Your AI-edited image is ready (FLUX.2 Klein 4B). ':'Your edited image is ready.'+fallbackNote+' ';
+ const img=document.createElement('img');img.className='generated-image';img.alt='Edited image';img.src=URL.createObjectURL(blob);pending.append(img);addDownload(pending,blob,'elara-edited-image.png','Download edited image');
+ c.messages.push({role:'assistant',text:aiEdited?'Your AI-edited image is ready to download.':'A basic browser filter was applied; AI editing did not complete.'});persist();return;
 }
 const history=c.messages.slice(0,-1).slice(-20).map(m=>({role:m.role==='assistant'?'model':'user',text:m.text}));
 let message='LANGUAGE INSTRUCTION: Detect the language of the user’s latest message. Reply in that same language and, where applicable, the same writing script. If the user mixes languages, reply in the dominant language they used. If they explicitly ask for another language, follow that request. Do not default to English when the user writes in another language. Keep your tone natural and fluent.\\n\\nUSER MESSAGE:\\n'+text;
