@@ -57,8 +57,34 @@ async function makeReelVideo(file,titleText){
 }
 async function makeImageEdit(file,prompt){
  const url=URL.createObjectURL(file);
- try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas'),scale=Math.min(1,2400/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);const x=c.getContext('2d'),p=prompt.toLowerCase();x.filter=p.includes('black and white')||p.includes('grayscale')?'grayscale(1)':p.includes('vintage')?'sepia(.65) contrast(1.08)':p.includes('bright')?'brightness(1.18) saturate(1.12)':p.includes('cinematic')?'contrast(1.15) saturate(.82) brightness(.94)':'contrast(1.08) saturate(1.08)';x.drawImage(img,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92))}
- finally{URL.revokeObjectURL(url)}
+ try{
+  const img=new Image();img.src=url;await img.decode();
+  const p=prompt.toLowerCase();let w=img.naturalWidth,h=img.naturalHeight;
+  const max=2400,scale=Math.min(1,max/Math.max(w,h));w=Math.max(1,Math.round(w*scale));h=Math.max(1,Math.round(h*scale));
+  let sx=0,sy=0,sw=w,sh=h;
+  if(p.includes('square')||p.includes('1:1')){const side=Math.min(w,h);sx=Math.round((w-side)/2);sy=Math.round((h-side)/2);sw=sh=side}
+  else if(p.includes('portrait crop')||p.includes('4:5')){const target=4/5;if(w/h>target){sw=Math.round(h*target);sx=Math.round((w-sw)/2)}else{sh=Math.round(w/target);sy=Math.round((h-sh)/2)}}
+  else if(p.includes('landscape crop')||p.includes('16:9')){const target=16/9;if(w/h>target){sw=Math.round(h*target);sx=Math.round((w-sw)/2)}else{sh=Math.round(w/target);sy=Math.round((h-sh)/2)}}
+  const rotate=p.includes('rotate left')||p.includes('rotate 270')?270:p.includes('rotate right')||p.includes('rotate 90')?90:p.includes('rotate 180')?180:0;
+  const cw=rotate%180?sh:sw,ch=rotate%180?sw:sh;
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
+  const filters=[];
+  if(p.includes('black and white')||p.includes('grayscale'))filters.push('grayscale(1)');
+  if(p.includes('vintage')||p.includes('sepia'))filters.push('sepia(.72)','contrast(1.08)');
+  if(p.includes('bright'))filters.push('brightness(1.2)');
+  if(p.includes('darken'))filters.push('brightness(.78)');
+  if(p.includes('cinematic'))filters.push('contrast(1.18)','saturate(.82)');
+  if(p.includes('vivid')||p.includes('saturate'))filters.push('saturate(1.5)');
+  if(p.includes('blur'))filters.push('blur(3px)');
+  if(p.includes('invert'))filters.push('invert(1)');
+  if(p.includes('warm'))filters.push('sepia(.22)','saturate(1.18)');
+  if(p.includes('cool'))filters.push('hue-rotate(12deg)','saturate(.9)');
+  if(!filters.length)filters.push('contrast(1.08)','saturate(1.08)');
+  x.filter=filters.join(' ');
+  x.save();x.translate(cw/2,ch/2);if(rotate)x.rotate(rotate*Math.PI/180);if(p.includes('flip horizontal')||p.includes('mirror'))x.scale(-1,1);if(p.includes('flip vertical'))x.scale(1,-1);
+  x.drawImage(img,sx/scale,sy/scale,sw/scale,sh/scale,-(rotate%180?sh:sw)/2,-(rotate%180?sw:sh)/2,rotate%180?sh:sw,rotate%180?sw:sh);x.restore();
+  return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.93));
+ }finally{URL.revokeObjectURL(url)}
 }
 function addDownload(body,blob,name,label){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.textContent=label;a.className='top-pill';a.style.display='inline-block';a.style.marginTop='12px';body.append(a)}
 
