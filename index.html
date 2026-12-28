@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090817">
+<title>SPOTLY ELARA 75 — AI Assistant</title>
+<meta name="description" content="SPOTLY ELARA 75 — your multilingual AI assistant.">
+<style>
+:root{color-scheme:dark;--bg:#090817;--panel:#141329;--panel2:#1c1938;--line:#302b52;--text:#f6f3ff;--muted:#aaa5c6;--accent:#9b78ff;--accent2:#5d45d6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#30205f 0,transparent 48%),var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;justify-content:center}
+.app{width:min(100%,900px);min-height:100vh;display:flex;flex-direction:column;padding:20px 18px 16px}
+header{display:flex;align-items:center;gap:12px;padding:8px 2px 18px;border-bottom:1px solid #ffffff14}
+.logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(140deg,#b59aff,#5d43cb);font-weight:900;font-size:17px;box-shadow:0 8px 28px #7654db55}
+.brand{font-weight:800;letter-spacing:.04em}.sub{color:var(--muted);font-size:12px}.online{margin-left:auto;color:#9fe4bd;font-size:12px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#63d997;margin-right:6px}
+main{flex:1;display:flex;flex-direction:column;min-height:0}.welcome{text-align:center;margin:auto auto 24px;padding:28px 8px 10px}.orb{width:82px;height:82px;border-radius:28px;margin:0 auto 18px;background:linear-gradient(145deg,#b89aff,#6949dc);display:grid;place-items:center;font-size:34px;box-shadow:0 12px 45px #7d59ef55}.welcome h1{font-size:clamp(25px,5vw,36px);line-height:1.2;margin:0 0 10px}.welcome p{color:var(--muted);margin:0 auto;max-width:520px}
+.suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:22px}.suggestions button{background:#17152c;border:1px solid var(--line);border-radius:999px;color:#d9d1ff;padding:9px 13px;font:inherit;font-size:13px;cursor:pointer}
+.messages{display:flex;flex-direction:column;gap:14px;padding:22px 2px;overflow:auto;max-height:calc(100vh - 250px)}.message{max-width:85%;padding:12px 15px;border-radius:17px;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:linear-gradient(135deg,#6f54d7,#4b399f);border-bottom-right-radius:5px}.assistant{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}.error{color:#ffb8c0}
+.composer{background:#151329;border:1px solid var(--line);border-radius:20px;padding:10px;display:flex;align-items:flex-end;gap:9px;box-shadow:0 14px 45px #0005}.composer textarea{flex:1;resize:none;max-height:150px;min-height:44px;background:transparent;border:0;outline:0;color:var(--text);font:inherit;padding:10px 8px}.composer textarea::placeholder{color:#8883a7}.send{width:46px;height:46px;border:0;border-radius:14px;background:linear-gradient(140deg,#a98aff,#684bd8);color:white;font-size:20px;cursor:pointer}.send:disabled{opacity:.45;cursor:wait}.hint{text-align:center;color:#77728f;font-size:11px;margin:9px 0 0}
+@media(max-width:520px){.app{padding:12px 12px 12px}.messages{max-height:calc(100vh - 220px)}.message{max-width:92%}.welcome{padding-top:18px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">E75</div><div><div class="brand">SPOTLY ELARA 75</div><div class="sub">Your AI companion · മലയാളം & English</div></div><div class="online"><span class="dot"></span>Ready</div></header>
+<main>
+<section class="welcome" id="welcome"><div class="orb">✦</div><h1>ഹലോ! Hello!</h1><p>ഞാൻ SPOTLY ELARA 75. എന്താണ് ഇന്ന് സഹായിക്കേണ്ടത്?</p><div class="suggestions"><button data-prompt="ഹലോ എലാറാ!">ഹലോ എലാറാ</button><button data-prompt="Explain artificial intelligence simply.">Learn something</button><button data-prompt="Give me creative design ideas for an app.">Design ideas</button></div></section>
+<section class="messages" id="messages" aria-live="polite" hidden></section>
+</main>
+<form class="composer" id="form"><textarea id="prompt" rows="1" placeholder="Message Elara… / എലാറയോട് ചോദിക്കൂ…" aria-label="Message Elara"></textarea><button class="send" id="send" type="submit" aria-label="Send">➤</button></form>
+<p class="hint">SPOTLY ELARA 75 · AI responses may need verification</p>
+</div>
+<script>
+const API_BASE='https://elara75-ai.spotlyappweb.workers.dev';
+const form=document.getElementById('form'),input=document.getElementById('prompt'),send=document.getElementById('send'),messages=document.getElementById('messages'),welcome=document.getElementById('welcome');
+let history=[];
+try{const saved=JSON.parse(localStorage.getItem('elara75-history')||'[]');if(Array.isArray(saved))history=saved.slice(-30)}catch{}
+function addMessage(role,text){welcome.hidden=true;messages.hidden=false;const el=document.createElement('div');el.className='message '+role;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el}
+function save(){try{localStorage.setItem('elara75-history',JSON.stringify(history.slice(-30)))}catch{}}
+async function ask(text){if(!text.trim()||send.disabled)return;addMessage('user',text);history.push({role:'user',parts:[{text}]});input.value='';input.style.height='auto';send.disabled=true;const pending=addMessage('assistant','ചിന്തിക്കുന്നു…');try{const response=await fetch(API_BASE+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history:history.slice(-20)})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||data.message||('Server error '+response.status));const reply=data.reply||data.response||data.text||data.error||'ക്ഷമിക്കണം, മറുപടി ലഭിച്ചില്ല.';pending.textContent=reply;history.push({role:'model',parts:[{text:reply}]});save()}catch(err){pending.textContent='ക്ഷമിക്കണം, ഇപ്പോൾ ബന്ധിപ്പിക്കാൻ കഴിയുന്നില്ല. ദയവായി വീണ്ടും ശ്രമിക്കൂ.\n\n'+err.message;pending.classList.add('error');history.pop()}finally{send.disabled=false;input.focus()}}
+form.addEventListener('submit',e=>{e.preventDefault();ask(input.value)});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,150)+'px'});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>ask(b.dataset.prompt)));
+</script>
+</body></html>
