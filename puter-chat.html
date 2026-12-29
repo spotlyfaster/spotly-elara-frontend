@@ -27,7 +27,7 @@ button,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.shell{h
   <section class="messages" id="messages" aria-live="polite"></section>
   <div class="composer-wrap">
     <form class="composer" id="form"><textarea id="prompt" rows="1" placeholder="Message Elara…" aria-label="Message Elara"></textarea><button class="send" id="send" aria-label="Send" type="submit">↑</button></form>
-    <div class="controls"><select id="model" aria-label="AI model"><option value="gpt-6-luna">GPT-6 Luna</option><option value="gpt-5.5">GPT-5.5</option><option value="claude-opus-4-8">Claude Opus 4.8</option></select><small>AI can make mistakes. Verify important information.</small></div>
+    <div class="controls"><select id="model" aria-label="AI model"><option value="gpt-6-luna">GPT-6 Luna (default)</option><option value="gpt-5.5">GPT-5.5</option><option value="claude-opus-4-8">Claude Opus 4.8</option></select><small id="modelNote">Loading available models…</small></div>
   </div>
 </main>
 </div>
@@ -69,6 +69,37 @@ try{
 }catch(err){content.classList.remove('typing');content.classList.add('error');content.textContent='Sorry, I could not complete that request: '+(err.message||String(err));c.messages.pop();save()}
 finally{busy=false;$('send').disabled=false;$('prompt').focus();renderHistory()}
 });
+async function loadModels(){
+  if(!window.puter?.ai?.listModels){$('modelNote').textContent='Model list unavailable; default model selected.';return}
+  try{
+    const models=await puter.ai.listModels();
+    if(!Array.isArray(models)||!models.length)throw new Error('No models returned');
+    const textModels=models.filter(m=>!m.modalities?.input||m.modalities.input.includes('text'));
+    const free=textModels.filter(m=>String(m.id||'').endsWith(':free')||String(m.puterId||'').endsWith(':free'));
+    const rest=textModels.filter(m=>!free.includes(m)).sort((a,b)=>String(a.name||a.id).localeCompare(String(b.name||b.id)));
+    const current=$('model').value;
+    $('model').innerHTML='';
+    const addGroup=(label,items)=>{
+      if(!items.length)return;
+      const group=document.createElement('optgroup');group.label=label;
+      for(const m of items){
+        const id=m.id||m.puterId;if(!id)continue;
+        const option=document.createElement('option');option.value=id;
+        option.textContent=(m.name||id)+(label==='Free variants'?' · FREE':' · usage-priced');
+        group.append(option);
+      }
+      $('model').append(group);
+    };
+    addGroup('Free variants',free);addGroup('Other models',rest);
+    if([...$('model').options].some(o=>o.value===current))$('model').value=current;
+    else if(free.length)$('model').value=free[0].id||free[0].puterId;
+    else $('model').value='gpt-6-luna';
+    $('modelNote').textContent=free.length
+      ? 'Free variants shown first. Other models may incur usage charges; check Puter pricing before use.'
+      : 'No free model variant found. Requests may incur charges; do not send unless you accept the cost.';
+  }catch(err){$('modelNote').textContent='Could not load model catalogue. Default model remains; check pricing before sending.'}
+}
 render();
+loadModels();
 </script>
 </body></html>
