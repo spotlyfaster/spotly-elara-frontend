@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101114">
+<title>SPOTLY ELARA 75 — AI Chat</title>
+<meta name="description" content="Chat with SPOTLY ELARA 75 using Puter.js AI.">
+<script src="https://js.puter.com/v2/"></script>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#17191e;--panel2:#20232a;--line:#2c3039;--text:#f4f5f7;--muted:#969ba8;--accent:#b9a7ff;--accent2:#8c75ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;height:100dvh}
+button,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.shell{height:100%;display:grid;grid-template-columns:270px 1fr;max-width:1600px;margin:auto;padding:14px;gap:14px}.sidebar,.main{background:var(--panel);border:1px solid var(--line);border-radius:22px;min-height:0}.sidebar{display:flex;flex-direction:column;padding:18px;gap:18px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#c5b6ff,#7760df);color:#17131f;display:grid;place-items:center;font-weight:900;font-size:18px}.brand b{display:block;font-size:13px;letter-spacing:.07em}.brand small{color:var(--muted);font-size:11px}.new{border:0;border-radius:13px;background:var(--text);color:#17181c;padding:12px;font-weight:700}.side-label{font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}.history{display:grid;gap:6px;overflow:auto}.history button{border:1px solid transparent;background:transparent;color:#c8cad1;text-align:left;border-radius:10px;padding:10px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.history button:hover,.history button.active{background:var(--panel2);border-color:var(--line)}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:14px}.powered{font-size:11px;color:var(--muted);text-align:center}.powered a{color:var(--accent)}.main{display:flex;flex-direction:column;overflow:hidden}.top{height:68px;display:flex;align-items:center;padding:0 22px;border-bottom:1px solid var(--line);gap:12px}.top strong{font-size:14px}.top .spacer{flex:1}.status{font-size:11px;color:var(--muted)}.connect{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 13px;font-size:12px}.messages{flex:1;overflow:auto;padding:26px max(20px,calc((100% - 820px)/2));display:flex;flex-direction:column;gap:22px}.welcome{margin:auto;text-align:center;max-width:570px;padding:25px}.orb{width:68px;height:68px;border-radius:23px;margin:0 auto 18px;display:grid;place-items:center;background:linear-gradient(135deg,#c5b6ff,#7760df);color:#17131f;font-size:30px;font-weight:900}.welcome h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1px;margin:0 0 8px}.welcome p{color:var(--muted);margin:0}.suggestions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}.suggestions button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;color:#d5d6dc;font-size:12px}.msg{display:flex;gap:12px;max-width:820px;width:100%;margin:0 auto;align-items:flex-start}.avatar{flex:0 0 32px;height:32px;border-radius:11px;background:var(--panel2);display:grid;place-items:center;font-size:12px;font-weight:800}.msg.assistant .avatar{background:linear-gradient(135deg,#c5b6ff,#7760df);color:#17131f}.content{white-space:pre-wrap;overflow-wrap:anywhere;padding:3px 0;min-width:0;flex:1}.msg.user .content{background:var(--panel2);padding:11px 15px;border-radius:16px;flex:0 1 auto;max-width:85%}.msg.user{justify-content:flex-end}.msg.user .avatar{display:none}.typing{color:var(--muted)}.composer-wrap{padding:14px 20px 18px;border-top:1px solid var(--line)}.composer{max-width:820px;margin:auto;display:flex;align-items:flex-end;gap:10px;border:1px solid #3a3e49;background:#20232a;border-radius:19px;padding:10px 11px}.composer:focus-within{border-color:var(--accent2)}textarea{resize:none;flex:1;max-height:180px;min-height:28px;background:transparent;border:0;outline:0;color:var(--text);padding:8px 4px}textarea::placeholder{color:#858a97}.send{width:40px;height:40px;border:0;border-radius:13px;background:var(--accent);color:#17131f;font-size:20px;font-weight:800}.send:disabled{opacity:.4;cursor:not-allowed}.controls{max-width:820px;margin:10px auto 0;display:flex;justify-content:space-between;align-items:center;gap:10px}.controls select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:11px}.controls small{color:var(--muted);font-size:10px}.error{color:#ffaaa9}.mobile-new{display:none}
+@media(max-width:760px){.shell{display:block;padding:0}.sidebar{display:none}.main{height:100dvh;border:0;border-radius:0}.top{height:60px;padding:0 14px}.mobile-new{display:block}.messages{padding:18px 15px}.composer-wrap{padding:10px 12px max(12px,env(safe-area-inset-bottom))}.controls{align-items:flex-start}.welcome{padding:18px 8px}.welcome h1{font-size:27px}.status{display:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">E</div><div><b>SPOTLY ELARA 75</b><small>Your AI companion</small></div></div>
+  <button class="new" id="newChat">＋ New conversation</button>
+  <div class="side-label">Recent conversations</div>
+  <div class="history" id="history"></div>
+  <div class="side-bottom"><div class="powered">AI powered by <a href="https://developer.puter.com" target="_blank" rel="noopener">Puter</a></div></div>
+</aside>
+<main class="main">
+  <header class="top"><button class="connect mobile-new" id="mobileNew">＋</button><strong>AI Chat</strong><span class="status" id="status">Ready to connect</span><span class="spacer"></span><button class="connect" id="connect">Connect Puter</button></header>
+  <section class="messages" id="messages" aria-live="polite"></section>
+  <div class="composer-wrap">
+    <form class="composer" id="form"><textarea id="prompt" rows="1" placeholder="Message Elara…" aria-label="Message Elara"></textarea><button class="send" id="send" aria-label="Send" type="submit">↑</button></form>
+    <div class="controls"><select id="model" aria-label="AI model"><option value="gpt-6-luna">GPT-6 Luna</option><option value="gpt-5.5">GPT-5.5</option><option value="claude-opus-4-8">Claude Opus 4.8</option></select><small>AI can make mistakes. Verify important information.</small></div>
+  </div>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const STORE='spotly-elara-puter-chats-v1';
+let conversations=[],activeId=null,busy=false;
+try{const saved=JSON.parse(localStorage.getItem(STORE)||'[]');if(Array.isArray(saved))conversations=saved}catch{}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(conversations.slice(0,50)))}catch{}}
+function active(){return conversations.find(c=>c.id===activeId)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderHistory(){$('history').innerHTML=conversations.map(c=>'<button data-id="'+c.id+'" class="'+(c.id===activeId?'active':'')+'">'+escapeHtml(c.title)+'</button>').join('');$('history').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{activeId=b.dataset.id;render()})}
+function render(){renderHistory();const c=active();$('messages').innerHTML='';if(!c||!c.messages.length){$('messages').innerHTML='<div class="welcome"><div class="orb">E</div><h1>What can I help you with?</h1><p>Ask Elara anything. Chat naturally in Malayalam, English, or your preferred language.</p><div class="suggestions"><button>Explain something simply</button><button>Help me write</button><button>Teach me something new</button></div></div>';$('messages').querySelectorAll('.suggestions button').forEach(b=>b.onclick=()=>{$('prompt').value=b.textContent;$('prompt').focus()});return}
+for(const m of c.messages){const el=document.createElement('div');el.className='msg '+m.role;const av=document.createElement('div');av.className='avatar';av.textContent=m.role==='user'?'You':'E';const content=document.createElement('div');content.className='content';content.textContent=m.text;el.append(av,content);$('messages').append(el)}$('messages').scrollTop=$('messages').scrollHeight}
+function newChat(){activeId=null;render();$('prompt').focus()}
+$('newChat').onclick=newChat;$('mobileNew').onclick=newChat;
+$('history').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){activeId=b.dataset.id;render()}});
+$('connect').onclick=async()=>{try{if(!window.puter)throw new Error('Puter.js did not load. Refresh the page.');if(!await puter.auth.isSignedIn())await puter.auth.signIn();const u=await puter.auth.getUser();$('status').textContent='Connected'+(u?.username?' · '+u.username:'');$('connect').textContent='Puter connected'}catch(e){$('status').textContent=e.message}};
+$('prompt').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,180)+'px'});
+$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('form').requestSubmit()}});
+$('form').addEventListener('submit',async e=>{e.preventDefault();const text=$('prompt').value.trim();if(!text||busy)return;if(!window.puter){$('status').textContent='Puter.js failed to load. Refresh the page.';return}
+if(!active()){const c={id:Date.now().toString(),title:text.slice(0,48),messages:[]};conversations.unshift(c);activeId=c.id}
+const c=active();c.messages.push({role:'user',text});save();$('prompt').value='';$('prompt').style.height='auto';busy=true;$('send').disabled=true;render();
+const el=document.createElement('div');el.className='msg assistant';const av=document.createElement('div');av.className='avatar';av.textContent='E';const content=document.createElement('div');content.className='content typing';content.textContent='Thinking…';el.append(av,content);$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight;
+try{
+ const history=c.messages.slice(0,-1).slice(-30).map(m=>({role:m.role,content:m.text}));
+ const languageRule={role:'system',content:'You are SPOTLY ELARA 75, a friendly, capable multilingual AI assistant. Reply in the same language and script as the user. Understand Malayalam, Manglish, and English. Be accurate, clear, warm, and honest about uncertainty.'};
+ const messages=[languageRule,...history,{role:'user',content:text}];
+ const response=await puter.ai.chat(messages,{model:$('model').value,stream:true});
+ let answer='';
+ content.classList.remove('typing');content.textContent='';
+ for await(const part of response){
+   if(part.type==='error')throw new Error(part.message||'The AI provider returned an error.');
+   if(part.type==='text'&&part.text){answer+=part.text;content.textContent=answer;$('messages').scrollTop=$('messages').scrollHeight}
+   else if(part.text){answer+=part.text;content.textContent=answer;$('messages').scrollTop=$('messages').scrollHeight}
+ }
+ if(!answer.trim())throw new Error('The model returned an empty response. Try another model.');
+ c.messages.push({role:'assistant',text:answer});save();render();
+}catch(err){content.classList.remove('typing');content.classList.add('error');content.textContent='Sorry, I could not complete that request: '+(err.message||String(err));c.messages.pop();save()}
+finally{busy=false;$('send').disabled=false;$('prompt').focus();renderHistory()}
+});
+render();
+</script>
+</body></html>
